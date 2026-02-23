@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillBridge — Where Learning Becomes Proof</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink2: #1a1a1a;
+    --ink3: #2d2d2d;
+    --sage: #1a472a;
+    --sage2: #2d6a4f;
+    --sage3: #40916c;
+    --sage-light: #d8f3dc;
+    --sage-pale: #f0faf3;
+    --cream: #fafaf8;
+    --warm: #f5f0e8;
+    --border: #e8e8e4;
+    --border2: #d0d0ca;
+    --muted: #6b6b63;
+    --muted2: #9b9b93;
+    --white: #ffffff;
+    --accent: #1a472a;
+    --accent2: #52b788;
+    --gold: #e9c46a;
+    --coral: #e76f51;
+    --error: #e53e3e;
+    --success: #38a169;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--white); color: var(--ink); overflow-x: hidden; }
+
+  /* ─── PAGE ROUTING ─────────────────────── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ─── NAV ─────────────────────────────── */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px; height: 64px;
+    display: flex; align-items: center; gap: 16px;
+    transition: box-shadow 0.3s;
+  }
+  .nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+  .logo {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    color: var(--ink); text-decoration: none; cursor: pointer; flex-shrink: 0;
+  }
+  .logo span { color: var(--sage3); }
+  .nav-links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .nav-link {
+    padding: 7px 14px; border-radius: 6px; font-size: 13.5px; font-weight: 500;
+    color: var(--ink3); text-decoration: none; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    border: none; background: transparent; white-space: nowrap;
+  }
+  .nav-link:hover { background: var(--sage-pale); color: var(--sage); }
+  .nav-link.outlined { border: 1.5px solid var(--border2); }
+  .nav-link.outlined:hover { border-color: var(--sage); }
+  .nav-link.filled { background: var(--ink); color: white; border: 1.5px solid var(--ink); }
+  .nav-link.filled:hover { background: var(--ink3); }
+  .nav-link.active-page { color: var(--sage); background: var(--sage-pale); }
+
+  /* ─── SHARED LAYOUT ─────────────────────── */
+  .app-layout { display: flex; padding-top: 64px; min-height: 100vh; }
+  .sidebar {
+    width: 240px; flex-shrink: 0; background: var(--cream);
+    border-right: 1px solid var(--border);
+    position: fixed; top: 64px; left: 0; bottom: 0;
+    overflow-y: auto; padding: 20px 12px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .sidebar-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted2);
+    padding: 12px 12px 6px;
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px;
+    font-size: 13.5px; font-weight: 500; color: var(--muted);
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+  }
+  .sidebar-item:hover { background: var(--sage-pale); color: var(--sage); }
+  .sidebar-item.active { background: var(--sage-pale); color: var(--sage); font-weight: 600; }
+  .sidebar-icon { width: 18px; text-align: center; font-size: 14px; }
+  .sidebar-badge {
+    margin-left: auto; min-width: 18px; height: 18px;
+    background: var(--coral); color: white; border-radius: 9px;
+    font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    padding: 0 4px;
+  }
+  .main-content { margin-left: 240px; flex: 1; padding: 32px; }
+
+  /* ─── COMMON COMPONENTS ─────────────────── */
+  .page-header { margin-bottom: 28px; }
+  .page-title {
+    font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800;
+    color: var(--ink); margin-bottom: 4px;
+  }
+  .page-sub { font-size: 14px; color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 8px; font-size: 14px;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary { background: var(--ink); color: white; }
+  .btn-primary:hover { background: var(--ink3); }
+  .btn-sage { background: var(--sage3); color: white; }
+  .btn-sage:hover { background: var(--sage2); }
+  .btn-outline { background: transparent; color: var(--ink); border: 1.5px solid var(--border2); }
+  .btn-outline:hover { border-color: var(--sage3); color: var(--sage); }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-danger { background: #fee2e2; color: var(--error); }
+  .btn-danger:hover { background: #fecaca; }
+
+  .card {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 24px;
+    transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-yellow { background: #fef3c7; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-gray { background: #f3f4f6; color: #374151; }
+  .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+  .input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+  .input-label { font-size: 13px; font-weight: 600; color: var(--ink3); }
+  .input {
+    padding: 10px 14px; border: 1.5px solid var(--border2);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--ink); background: var(--white); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input:focus { border-color: var(--sage3); box-shadow: 0 0 0 3px rgba(64,145,108,0.1); }
+  .input::placeholder { color: var(--muted2); }
+  textarea.input { resize: vertical; min-height: 100px; }
+  select.input { cursor: pointer; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .stat-card {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 20px 24px;
+  }
+  .stat-card-num {
+    font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800;
+    color: var(--ink); line-height: 1;
+  }
+  .stat-card-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .stat-card-delta { font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .delta-up { color: var(--success); }
+  .delta-down { color: var(--error); }
+
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1.5px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--cream); }
+  th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700;
+       letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+  td { padding: 14px 16px; font-size: 14px; color: var(--ink3); border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--cream); }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .avatar-lg { width: 56px; height: 56px; font-size: 20px; }
+  .avatar-xl { width: 80px; height: 80px; font-size: 28px; }
+
+  .tag {
+    display: inline-flex; padding: 4px 10px; border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    background: var(--sage-pale); color: var(--sage);
+    border: 1px solid var(--sage-light);
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--ink); color: white; padding: 14px 20px;
+    border-radius: 10px; font-size: 14px; font-weight: 500;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    opacity: 0; transform: translateY(10px); transition: all 0.3s;
+    max-width: 320px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: var(--sage2); }
+  .toast.error { background: var(--error); }
+
+  /* ─── AUTH PAGE ─────────────────────────── */
+  .auth-wrap {
+    min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+  }
+  .auth-left {
+    background: linear-gradient(135deg, #0d2818 0%, #1a472a 40%, #2d6a4f 100%);
+    padding: 60px; display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .auth-left::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 80% 20%, rgba(82,183,136,0.2) 0%, transparent 60%);
+  }
+  .auth-left-pattern {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .auth-left-content { position: relative; z-index: 2; }
+  .auth-tagline {
+    font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800;
+    color: white; line-height: 1.15; margin-bottom: 16px;
+  }
+  .auth-tagline em { font-style: normal; color: var(--gold); }
+  .auth-desc { color: rgba(255,255,255,0.6); font-size: 15px; line-height: 1.7; margin-bottom: 40px; }
+  .auth-feature {
+    display: flex; align-items: center; gap: 12px;
+    color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 12px;
+  }
+  .auth-feature-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .auth-right {
+    background: white; padding: 60px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .auth-form-wrap { width: 100%; max-width: 400px; }
+  .auth-form-title {
+    font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800;
+    color: var(--ink); margin-bottom: 6px;
+  }
+  .auth-form-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+  .auth-tabs {
+    display: flex; border: 1.5px solid var(--border2); border-radius: 8px;
+    overflow: hidden; margin-bottom: 28px;
+  }
+  .auth-tab {
+    flex: 1; padding: 10px; text-align: center; font-size: 13.5px; font-weight: 600;
+    color: var(--muted); cursor: pointer; transition: all 0.2s;
+  }
+  .auth-tab.active { background: var(--ink); color: white; }
+  .role-selector {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px;
+  }
+  .role-option {
+    border: 1.5px solid var(--border2); border-radius: 8px; padding: 12px 8px;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .role-option:hover { border-color: var(--sage3); background: var(--sage-pale); }
+  .role-option.selected { border-color: var(--sage3); background: var(--sage-pale); }
+  .role-emoji { font-size: 22px; margin-bottom: 4px; }
+  .role-label { font-size: 12px; font-weight: 600; color: var(--ink3); }
+  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+  .auth-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .auth-divider-text { font-size: 12px; color: var(--muted2); }
+  .social-login {
+    display: flex; gap: 10px; margin-bottom: 20px;
+  }
+  .social-btn {
+    flex: 1; padding: 10px; border: 1.5px solid var(--border2);
+    border-radius: 8px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 8px; font-size: 13px; font-weight: 600;
+    color: var(--ink); transition: all 0.15s; background: white;
+  }
+  .social-btn:hover { border-color: var(--sage3); background: var(--sage-pale); }
+
+  /* ─── BROWSE PROJECTS ───────────────────── */
+  .projects-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    margin-bottom: 24px; flex-wrap: wrap;
+  }
+  .filters-bar {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;
+    align-items: center;
+  }
+  .filter-chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border: 1.5px solid var(--border2);
+    border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--ink3);
+    cursor: pointer; transition: all 0.15s; background: white;
+  }
+  .filter-chip:hover { border-color: var(--sage3); color: var(--sage); background: var(--sage-pale); }
+  .filter-chip.active { border-color: var(--sage3); background: var(--sage-pale); color: var(--sage); font-weight: 600; }
+  .filter-select {
+    padding: 7px 14px; border: 1.5px solid var(--border2);
+    border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--ink3);
+    cursor: pointer; outline: none; background: white;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .project-card {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 22px; cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .project-card:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,0.09);
+    transform: translateY(-2px);
+    border-color: rgba(64,145,108,0.3);
+  }
+  .project-card-header { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+  .project-company-logo {
+    width: 46px; height: 46px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: var(--sage-pale); flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .project-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .project-company { font-size: 12.5px; color: var(--muted2); }
+  .project-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .project-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .project-meta { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+  .project-meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted2); }
+  .project-meta-icon { font-size: 13px; }
+  .project-stipend { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .saved-btn {
+    position: absolute; top: 16px; right: 16px;
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: white; border: 1.5px solid var(--border);
+    cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; z-index: 1;
+  }
+  .saved-btn:hover { border-color: var(--coral); background: #fff5f5; }
+  .saved-btn.saved { border-color: var(--coral); background: #fff5f5; color: var(--coral); }
+
+  /* Project Detail Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 2000; display: flex; align-items: center; justify-content: center;
+    padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white; border-radius: 18px; max-width: 680px; width: 100%;
+    max-height: 85vh; overflow-y: auto; padding: 32px;
+    transform: translateY(16px); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close {
+    float: right; width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--border); background: white; cursor: pointer;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); transition: all 0.15s; margin-left: 12px;
+  }
+  .modal-close:hover { border-color: var(--error); color: var(--error); }
+
+  /* ─── SKILLTRADE ────────────────────────── */
+  .trade-match-card {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .trade-match-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border-color: rgba(64,145,108,0.3);
+  }
+  .trade-match-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .trade-compatibility {
+    margin-left: auto; text-align: right;
+  }
+  .compatibility-pct {
+    font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--sage3);
+    line-height: 1;
+  }
+  .compatibility-label { font-size: 11px; color: var(--muted2); }
+  .trade-skills-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .trade-skill-block { flex: 1; background: var(--sage-pale); border-radius: 8px; padding: 10px 12px; }
+  .trade-skill-block.receive { background: #fff7ed; }
+  .trade-skill-dir { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted2); margin-bottom: 4px; }
+  .trade-skill-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .trade-arrow-icon { font-size: 20px; color: var(--muted2); }
+  .schedule-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .schedule-chip {
+    padding: 5px 12px; border: 1.5px solid var(--border2); border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .schedule-chip:hover, .schedule-chip.selected { border-color: var(--sage3); color: var(--sage); background: var(--sage-pale); }
+
+  /* ─── PROFILE ───────────────────────────── */
+  .profile-hero {
+    background: linear-gradient(135deg, #0d2818 0%, #1a472a 50%, #2d6a4f 100%);
+    border-radius: 16px; padding: 32px; margin-bottom: 24px;
+    position: relative; overflow: hidden;
+  }
+  .profile-hero::before {
+    content: ''; position: absolute; inset: 0; opacity: 0.05;
+    background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .profile-hero-content { position: relative; z-index: 2; display: flex; gap: 24px; align-items: center; }
+  .profile-avatar-wrap { position: relative; }
+  .profile-avatar-edit {
+    position: absolute; bottom: 0; right: 0; width: 28px; height: 28px;
+    background: white; border-radius: 50%; border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; cursor: pointer;
+  }
+  .profile-name { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: white; }
+  .profile-role { font-size: 14px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .profile-badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .profile-badge {
+    padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .profile-stats { margin-left: auto; display: flex; gap: 24px; }
+  .profile-stat { text-align: center; }
+  .profile-stat-num { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: white; }
+  .profile-stat-label { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .skill-tags-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+  .skill-tag-editable {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    background: var(--sage-pale); color: var(--sage); border: 1px solid var(--sage-light);
+  }
+  .skill-tag-remove {
+    width: 16px; height: 16px; background: rgba(64,145,108,0.3);
+    border-radius: 50%; border: none; cursor: pointer; color: var(--sage);
+    font-size: 11px; display: flex; align-items: center; justify-content: center;
+  }
+  .add-skill-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    border: 1.5px dashed var(--border2); color: var(--muted); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .add-skill-btn:hover { border-color: var(--sage3); color: var(--sage); }
+
+  /* ─── CERTIFICATES ──────────────────────── */
+  .cert-card {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .cert-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.1); transform: translateY(-2px); }
+  .cert-visual {
+    height: 140px;
+    background: linear-gradient(135deg, #1a472a 0%, #40916c 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; position: relative; overflow: hidden;
+  }
+  .cert-visual::before {
+    content: ''; position: absolute; inset: 0; opacity: 0.08;
+    background-image: repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%);
+    background-size: 12px 12px;
+  }
+  .cert-seal {
+    position: absolute; bottom: 12px; right: 12px;
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .cert-body { padding: 18px; }
+  .cert-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .cert-project { font-size: 12.5px; color: var(--muted2); margin-bottom: 10px; }
+  .cert-id { font-size: 11px; color: var(--muted2); font-family: monospace; margin-top: 8px; }
+  .cert-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  /* ─── NOTIFICATIONS ─────────────────────── */
+  .notif-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 16px; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .notif-item:hover { background: var(--cream); }
+  .notif-item.unread { background: #f0faf3; }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .notif-content { flex: 1; }
+  .notif-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .notif-body { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 4px; }
+  .notif-time { font-size: 11.5px; color: var(--muted2); }
+  .notif-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--sage3); flex-shrink: 0; margin-top: 6px;
+  }
+
+  /* ─── UNIVERSITY DASHBOARD ──────────────── */
+  .chart-bar-wrap { display: flex; align-items: flex-end; gap: 8px; height: 160px; }
+  .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .chart-bar {
+    width: 100%; border-radius: 6px 6px 0 0;
+    background: var(--sage3); transition: height 1s ease;
+    min-height: 4px;
+  }
+  .chart-label { font-size: 11px; color: var(--muted2); text-align: center; }
+
+  .progress-bar-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .progress-item { display: flex; align-items: center; gap: 12px; }
+  .progress-name { font-size: 13px; color: var(--ink3); width: 100px; flex-shrink: 0; }
+  .progress-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--sage3); transition: width 1s ease; }
+  .progress-pct { font-size: 12px; font-weight: 700; color: var(--ink); width: 36px; text-align: right; }
+
+  /* ─── MENTOR DIRECTORY ──────────────────── */
+  .mentor-card {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    display: flex; flex-direction: column;
+  }
+  .mentor-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.09); border-color: rgba(64,145,108,0.3); }
+  .mentor-header { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+  .mentor-info { flex: 1; }
+  .mentor-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .mentor-title { font-size: 12.5px; color: var(--muted2); margin-top: 2px; }
+  .mentor-company { font-size: 12px; color: var(--sage); font-weight: 600; margin-top: 2px; }
+  .mentor-rating { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .mentor-star { color: var(--gold); font-size: 13px; }
+  .mentor-rating-num { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .mentor-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .mentor-meta { display: flex; gap: 16px; margin-bottom: 16px; }
+  .mentor-meta-item { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .mentor-price { font-size: 18px; font-weight: 800; font-family: 'Syne', sans-serif; color: var(--ink); }
+  .mentor-price span { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .mentor-actions { display: flex; gap: 8px; margin-top: auto; }
+
+  /* ─── FILE UPLOAD ───────────────────────── */
+  .upload-zone {
+    border: 2px dashed var(--border2); border-radius: 14px;
+    padding: 48px 32px; text-align: center; cursor: pointer;
+    transition: all 0.2s; background: var(--cream);
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--sage3); background: var(--sage-pale);
+  }
+  .upload-icon { font-size: 40px; margin-bottom: 12px; }
+  .upload-title { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .upload-sub { font-size: 13px; color: var(--muted2); }
+  .file-list { display: flex; flex-direction: column; gap: 10px; }
+  .file-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: white; border: 1.5px solid var(--border);
+    border-radius: 10px;
+  }
+  .file-icon { font-size: 24px; }
+  .file-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .file-size { font-size: 12px; color: var(--muted2); }
+  .file-remove { margin-left: auto; background: none; border: none; cursor: pointer; font-size: 18px; color: var(--muted2); transition: color 0.15s; }
+  .file-remove:hover { color: var(--error); }
+
+  /* ─── PAYMENT ───────────────────────────── */
+  .payment-card {
+    background: white; border: 1.5px solid var(--border); border-radius: 14px; padding: 28px;
+  }
+  .plan-option {
+    border: 2px solid var(--border); border-radius: 12px; padding: 20px;
+    cursor: pointer; transition: all 0.2s; position: relative;
+  }
+  .plan-option:hover { border-color: var(--sage3); }
+  .plan-option.selected { border-color: var(--sage3); background: var(--sage-pale); }
+  .plan-option.popular::before {
+    content: 'Most Popular'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: white; padding: 3px 14px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+  }
+  .plan-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .plan-price { font-size: 28px; font-weight: 800; color: var(--sage3); }
+  .plan-price span { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .plan-features { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
+  .plan-feature { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink3); }
+  .plan-feature-icon { color: var(--sage3); font-size: 14px; }
+
+  /* ─── SEARCH/NAV BAR ───────────────────── */
+  .nav-search-mini {
+    flex: 1; max-width: 300px;
+    display: flex; align-items: center;
+    background: var(--cream); border: 1.5px solid var(--border2);
+    border-radius: 8px; overflow: hidden; margin-left: 16px;
+  }
+  .nav-search-mini:focus-within { border-color: var(--sage3); }
+  .nav-search-mini input {
+    flex: 1; padding: 8px 12px; border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: var(--ink); outline: none;
+  }
+  .nav-search-mini input::placeholder { color: var(--muted2); }
+
+  /* ─── LANDING PAGE HERO ─────────────────── */
+  .hero {
+    margin-top: 64px; position: relative; overflow: hidden; min-height: 560px;
+    display: flex; align-items: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #0d2818 0%, #1a472a 40%, #2d6a4f 70%, #1a3a2a 100%);
+  }
+  .hero-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(82,183,136,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(233,196,106,0.08) 0%, transparent 50%);
+  }
+  .hero-pattern {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .hero-content { position: relative; z-index: 2; padding: 80px 32px; max-width: 1300px; margin: 0 auto; width: 100%; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(34px, 4.5vw, 58px); font-weight: 800; color: white; line-height: 1.1; max-width: 640px; margin-bottom: 12px; }
+  .hero h1 em { font-style: normal; color: var(--gold); }
+  .hero-sub { color: rgba(255,255,255,0.65); font-size: 15px; margin-bottom: 32px; max-width: 460px; }
+  .hero-search { display: flex; align-items: center; background: white; border-radius: 10px; max-width: 580px; overflow: hidden; box-shadow: 0 8px 40px rgba(0,0,0,0.3); margin-bottom: 20px; }
+  .hero-search input { flex: 1; padding: 14px 18px; border: none; background: transparent; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--ink); outline: none; }
+  .hero-search input::placeholder { color: var(--muted2); }
+  .hero-search button { padding: 12px 22px; margin: 5px; background: var(--ink); border: none; cursor: pointer; color: white; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; border-radius: 7px; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-tag { padding: 6px 13px; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; color: rgba(255,255,255,0.8); font-size: 13px; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(4px); background: rgba(255,255,255,0.08); }
+  .hero-tag:hover { background: rgba(255,255,255,0.18); color: white; }
+  .landing-section { padding: 64px 32px; max-width: 1300px; margin: 0 auto; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sage3); margin-bottom: 6px; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(22px, 2.5vw, 32px); font-weight: 700; color: var(--ink); margin-bottom: 28px; }
+  .section-title span { color: var(--sage3); }
+
+  /* Category grid */
+  .cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .cat-card { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; cursor: pointer; transition: all 0.2s; }
+  .cat-card:hover { border-color: var(--sage3); box-shadow: 0 4px 16px rgba(64,145,108,0.12); transform: translateY(-2px); }
+  .cat-icon { width: 38px; height: 38px; background: var(--sage-pale); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .cat-name { font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; }
+    .auth-wrap { grid-template-columns: 1fr; }
+    .auth-left { display: none; }
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .nav-search-mini { display: none; }
+  }
+
+  /* Animations */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: fadeSlideUp 0.4s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ─────────────────────────────────────────────── -->
+<nav class="nav" id="navbar">
+  <span class="logo" onclick="showPage('landing')">skillbridge<span>.</span></span>
+
+  <div class="nav-search-mini" id="navSearchWrap" style="display:none">
+    <input type="text" placeholder="Search projects, skills...">
+  </div>
+
+  <div class="nav-links" id="navLinks">
+    <button class="nav-link" onclick="showPage('browse')">Browse Projects</button>
+    <button class="nav-link" onclick="showPage('skilltrade')">SkillTrade</button>
+    <button class="nav-link" onclick="showPage('mentors')">Mentors</button>
+    <button class="nav-link outlined" onclick="showPage('login')">Log In</button>
+    <button class="nav-link filled" onclick="showPage('signup')">Sign Up Free</button>
+  </div>
+
+  <div class="nav-links" id="navLinksAuth" style="display:none">
+    <button class="nav-link" onclick="showPage('browse')">Projects</button>
+    <button class="nav-link" onclick="showPage('skilltrade')">SkillTrade</button>
+    <button class="nav-link" onclick="showPage('notifications')" style="position:relative">
+      🔔 <span style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--coral);border-radius:50%;"></span>
+    </button>
+    <button class="nav-link filled btn-sm" onclick="showPage('dashboard')">Dashboard</button>
+  </div>
+</nav>
+
+<!-- ─── TOAST ─────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<!-- ─────────────────────── PAGES ──────────────────────────── -->
+
+<!-- ═══════════════ LANDING ══════════════════════════════════ -->
+<div class="page active" id="page-landing">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-pattern"></div>
+    <div class="hero-content">
+      <p class="section-label" style="color:rgba(255,255,255,0.5);margin-bottom:12px">🇮🇳 Made for Indian Students & Industries</p>
+      <h1>Turn Learning Into<br><em>Verified Proof</em></h1>
+      <p class="hero-sub">Real projects from real companies. Peer skill trading. Certificates that recruiters trust. Your SkillScore opens doors resumes can't.</p>
+      <div class="hero-search">
+        <input type="text" placeholder="Search for CAD, React, Data Analysis...">
+        <button onclick="showPage('browse')">Find Projects →</button>
+      </div>
+      <div class="hero-tags">
+        <span class="hero-tag" onclick="showPage('browse')">⚙️ CAD Design</span>
+        <span class="hero-tag" onclick="showPage('browse')">💻 Web Dev</span>
+        <span class="hero-tag" onclick="showPage('browse')">📊 Data Analytics</span>
+        <span class="hero-tag" onclick="showPage('browse')">🤖 AI/ML</span>
+        <span class="hero-tag" onclick="showPage('browse')">📱 App Dev</span>
+        <span class="hero-tag" onclick="showPage('browse')">⚡ IoT</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="landing-section">
+    <p class="section-label">Explore by Category</p>
+    <h2 class="section-title">What do you want to <span>work on?</span></h2>
+    <div class="cats-grid">
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">⚙️</div><div class="cat-name">CAD & Mechanical</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">💻</div><div class="cat-name">Web & App Dev</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">📊</div><div class="cat-name">Data & Analytics</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">🤖</div><div class="cat-name">AI & ML</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">⚡</div><div class="cat-name">Electronics & PCB</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">📱</div><div class="cat-name">IoT & Embedded</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">🏭</div><div class="cat-name">Industrial Design</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">🧪</div><div class="cat-name">Quality & Safety</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">📝</div><div class="cat-name">Documentation</div></div>
+      <div class="cat-card" onclick="showPage('browse')"><div class="cat-icon">🎓</div><div class="cat-name">Mentoring</div></div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div style="background:var(--ink2);padding:36px 32px">
+    <div style="max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center">
+      <div><div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:white">48K+</div><div style="font-size:13px;color:rgba(255,255,255,0.45);margin-top:4px">Active Students</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:white">3.2K+</div><div style="font-size:13px;color:rgba(255,255,255,0.45);margin-top:4px">Company Partners</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:white">92%</div><div style="font-size:13px;color:rgba(255,255,255,0.45);margin-top:4px">Placement Rate</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:white">30+</div><div style="font-size:13px;color:rgba(255,255,255,0.45);margin-top:4px">University Partners</div></div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div style="background:var(--sage-pale);padding:56px 32px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div style="max-width:680px;margin:0 auto;text-align:center">
+      <h2 style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--ink);margin-bottom:12px">Ready to prove what you can do?</h2>
+      <p style="color:var(--muted);margin-bottom:28px;font-size:15px">Join 48,000+ students who are getting hired based on what they've built, not just where they studied.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="showPage('signup')">Create Free Account</button>
+        <button class="btn btn-outline" onclick="showPage('browse')">Browse Projects →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background:var(--ink2);padding:40px 32px">
+    <div style="max-width:1300px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <span class="logo" style="color:white;font-size:18px">skillbridge<span style="color:var(--sage3)">.</span></span>
+      <p style="font-size:13px;color:rgba(255,255,255,0.4)">© 2026 SkillBridge Technologies Pvt. Ltd. · Made in India 🇮🇳</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════ LOGIN ═══════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-left-pattern"></div>
+      <div class="auth-left-content">
+        <span class="logo" style="color:white;font-size:22px;margin-bottom:40px;display:block">skillbridge<span style="color:var(--gold)">.</span></span>
+        <div class="auth-tagline">Welcome<br>back to<br><em>SkillBridge</em></div>
+        <p class="auth-desc">Your projects, certificates, and SkillScore are waiting. Let's get you back in.</p>
+        <div class="auth-feature"><div class="auth-feature-icon">🏆</div>Track your SkillScore progress</div>
+        <div class="auth-feature"><div class="auth-feature-icon">📋</div>Manage active project applications</div>
+        <div class="auth-feature"><div class="auth-feature-icon">🔄</div>Continue your SkillTrade sessions</div>
+        <div class="auth-feature"><div class="auth-feature-icon">🎓</div>Download & share certificates</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-wrap">
+        <div class="auth-form-title">Log In</div>
+        <div class="auth-form-sub">Don't have an account? <a href="#" onclick="showPage('signup')" style="color:var(--sage3);font-weight:600">Sign up free</a></div>
+
+        <div class="social-login">
+          <button class="social-btn">🔵 Google</button>
+          <button class="social-btn">💼 LinkedIn</button>
+        </div>
+        <div class="auth-divider"><div class="auth-divider-line"></div><span class="auth-divider-text">or continue with email</span><div class="auth-divider-line"></div></div>
+
+        <div class="input-group">
+          <label class="input-label">Email Address</label>
+          <input class="input" type="email" placeholder="you@college.edu.in">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input class="input" type="password" placeholder="Enter password">
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:-10px;margin-bottom:18px">
+          <a href="#" style="font-size:13px;color:var(--sage3);font-weight:600">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px" onclick="loginUser()">Log In to SkillBridge</button>
+        <p style="font-size:12px;color:var(--muted2);text-align:center;margin-top:16px">By logging in, you agree to our <a href="#" style="color:var(--sage3)">Terms</a> & <a href="#" style="color:var(--sage3)">Privacy Policy</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SIGNUP ═════════════════════════════════ -->
+<div class="page" id="page-signup">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-left-pattern"></div>
+      <div class="auth-left-content">
+        <span class="logo" style="color:white;font-size:22px;margin-bottom:40px;display:block">skillbridge<span style="color:var(--gold)">.</span></span>
+        <div class="auth-tagline">Your skills.<br>Your proof.<br><em>Your future.</em></div>
+        <p class="auth-desc">Join 48,000+ Indian students who are getting hired based on what they've built, not just where they studied.</p>
+        <div class="auth-feature"><div class="auth-feature-icon">✅</div>Free to join — no credit card needed</div>
+        <div class="auth-feature"><div class="auth-feature-icon">🔒</div>Verified certificates issued automatically</div>
+        <div class="auth-feature"><div class="auth-feature-icon">🤝</div>Connect with 3,200+ company partners</div>
+        <div class="auth-feature"><div class="auth-feature-icon">⭐</div>Build your SkillScore from day one</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-wrap">
+        <div class="auth-form-title">Create Account</div>
+        <div class="auth-form-sub">Already have an account? <a href="#" onclick="showPage('login')" style="color:var(--sage3);font-weight:600">Log in</a></div>
+
+        <div style="margin-bottom:20px">
+          <div class="input-label" style="margin-bottom:10px">I am joining as a...</div>
+          <div class="role-selector">
+            <div class="role-option" onclick="selectRole(this,'student')">
+              <div class="role-emoji">🎓</div>
+              <div class="role-label">Student</div>
+            </div>
+            <div class="role-option selected" onclick="selectRole(this,'company')">
+              <div class="role-emoji">🏢</div>
+              <div class="role-label">Company</div>
+            </div>
+            <div class="role-option" onclick="selectRole(this,'university')">
+              <div class="role-emoji">🏛️</div>
+              <div class="role-label">University</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:12px;margin-bottom:0">
+          <div class="input-group"><label class="input-label">First Name</label><input class="input" type="text" placeholder="Arjun"></div>
+          <div class="input-group"><label class="input-label">Last Name</label><input class="input" type="text" placeholder="Mehta"></div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Email Address</label>
+          <input class="input" type="email" placeholder="you@college.edu.in">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <input class="input" type="password" placeholder="Create a strong password">
+        </div>
+        <div class="input-group">
+          <label class="input-label">College / Organization</label>
+          <input class="input" type="text" placeholder="IIT Madras / Mahindra & Mahindra">
+        </div>
+        <button class="btn btn-sage" style="width:100%;justify-content:center;padding:13px" onclick="signupUser()">Create My Free Account →</button>
+        <div class="auth-divider" style="margin-top:16px"><div class="auth-divider-line"></div><span class="auth-divider-text">or sign up with</span><div class="auth-divider-line"></div></div>
+        <div class="social-login">
+          <button class="social-btn">🔵 Google</button>
+          <button class="social-btn">💼 LinkedIn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD (App Shell) ════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-label">Main</div>
+      <div class="sidebar-item active" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+
+      <div class="sidebar-label" style="margin-top:8px">University</div>
+      <div class="sidebar-item" onclick="showPage('university')"><span class="sidebar-icon">🏛️</span>University Portal</div>
+
+      <div style="margin-top:auto;padding-top:20px;border-top:1px solid var(--border)">
+        <div class="sidebar-item" onclick="logoutUser()"><span class="sidebar-icon">🚪</span>Log Out</div>
+      </div>
+    </div>
+
+    <!-- Dashboard Main -->
+    <div class="main-content">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="page-title">Good morning, Arjun 👋</div>
+            <div class="page-sub">Here's what's happening with your SkillBridge account today.</div>
+          </div>
+          <button class="btn btn-sage" onclick="showPage('browse')">+ Apply to Projects</button>
+        </div>
+      </div>
+
+      <!-- SkillScore -->
+      <div style="background:linear-gradient(135deg,#1a472a,#40916c);border-radius:16px;padding:24px;margin-bottom:24px;color:white;display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1">
+          <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:6px">Your SkillScore™</div>
+          <div style="font-family:'Syne',sans-serif;font-size:64px;font-weight:800;line-height:1;color:var(--gold)">742</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px">↑ +28 this month · Top 15% nationwide</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:220px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:12px;color:rgba(255,255,255,0.6);width:90px">Projects</span>
+            <div style="flex:1;height:6px;background:rgba(255,255,255,0.2);border-radius:3px"><div style="width:78%;height:100%;background:var(--gold);border-radius:3px"></div></div>
+            <span style="font-size:12px;font-weight:700;color:white">78%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:12px;color:rgba(255,255,255,0.6);width:90px">SkillTrades</span>
+            <div style="flex:1;height:6px;background:rgba(255,255,255,0.2);border-radius:3px"><div style="width:65%;height:100%;background:var(--gold);border-radius:3px"></div></div>
+            <span style="font-size:12px;font-weight:700;color:white">65%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:12px;color:rgba(255,255,255,0.6);width:90px">Certificates</span>
+            <div style="flex:1;height:6px;background:rgba(255,255,255,0.2);border-radius:3px"><div style="width:90%;height:100%;background:var(--gold);border-radius:3px"></div></div>
+            <span style="font-size:12px;font-weight:700;color:white">90%</span>
+          </div>
+        </div>
+        <button class="btn" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3)" onclick="showPage('profile')">View Full Profile →</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div style="font-size:22px;margin-bottom:8px">📋</div>
+          <div class="stat-card-num">3</div>
+          <div class="stat-card-label">Active Projects</div>
+          <div class="stat-card-delta delta-up">+1 this week</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px;margin-bottom:8px">🏆</div>
+          <div class="stat-card-num">7</div>
+          <div class="stat-card-label">Certificates Earned</div>
+          <div class="stat-card-delta delta-up">+2 this month</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px;margin-bottom:8px">🔄</div>
+          <div class="stat-card-num">4</div>
+          <div class="stat-card-label">SkillTrade Sessions</div>
+          <div class="stat-card-delta" style="color:var(--muted2)">2 pending</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px;margin-bottom:8px">💰</div>
+          <div class="stat-card-num">₹8.4K</div>
+          <div class="stat-card-label">Total Earned</div>
+          <div class="stat-card-delta delta-up">+₹2K this month</div>
+        </div>
+      </div>
+
+      <!-- Recent Activity + Quick Actions -->
+      <div class="grid-2">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Active Projects</div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('browse')">Browse More</button>
+          </div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--sage-pale);border-radius:10px">
+              <div style="font-size:22px">🏭</div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:700">Production Data Digitization</div>
+                <div style="font-size:12px;color:var(--muted2)">Pune Auto Parts · Due in 5 days</div>
+              </div>
+              <span class="badge badge-green">In Progress</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--cream);border-radius:10px">
+              <div style="font-size:22px">💻</div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:700">React Dashboard Component</div>
+                <div style="font-size:12px;color:var(--muted2)">TechStart Bengaluru · Due in 12 days</div>
+              </div>
+              <span class="badge badge-blue">Applied</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--cream);border-radius:10px">
+              <div style="font-size:22px">📊</div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:700">Sales Analytics Report</div>
+                <div style="font-size:12px;color:var(--muted2)">DataCo Mumbai · Under Review</div>
+              </div>
+              <span class="badge badge-yellow">Review</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="cursor:pointer" onclick="showPage('skilltrade')">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="font-size:32px">🔄</div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:700">SkillTrade Match</div>
+                <div style="font-size:13px;color:var(--muted)">Priya wants React → you get SolidWorks. 94% match!</div>
+              </div>
+              <button class="btn btn-sage btn-sm" style="margin-left:auto">View</button>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer" onclick="showPage('notifications')">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="font-size:32px">🔔</div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:700">3 New Notifications</div>
+                <div style="font-size:13px;color:var(--muted)">Project selected, certificate issued, new match</div>
+              </div>
+              <span class="sidebar-badge" style="margin-left:auto">3</span>
+            </div>
+          </div>
+          <div class="card" style="cursor:pointer" onclick="showPage('certificates')">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="font-size:32px">🏆</div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:700">New Certificate Ready!</div>
+                <div style="font-size:13px;color:var(--muted)">React Dashboard project — download & share</div>
+              </div>
+              <button class="btn btn-outline btn-sm" style="margin-left:auto">View</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BROWSE PROJECTS ══════════════════════════ -->
+<div class="page" id="page-browse">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item active" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+      <div class="sidebar-label" style="margin-top:8px">Filters</div>
+      <div style="padding:8px 12px;font-size:13px;color:var(--muted2)">Duration</div>
+      <div style="padding:0 12px 6px;display:flex;flex-direction:column;gap:4px;font-size:13px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--sage3)"> 1–2 Weeks</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--sage3)"> 2–4 Weeks</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--sage3)"> 1–3 Months</label>
+      </div>
+      <div style="padding:8px 12px;font-size:13px;color:var(--muted2)">Stipend</div>
+      <div style="padding:0 12px 6px;display:flex;flex-direction:column;gap:4px;font-size:13px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--sage3)"> Unpaid</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--sage3)"> ₹1K–5K</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--sage3)"> ₹5K+</label>
+      </div>
+    </div>
+    <div class="main-content">
+      <div class="projects-header">
+        <div>
+          <div class="page-title">Browse Projects</div>
+          <div class="page-sub">1,247 real-world projects from verified Indian companies</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="position:relative">
+            <input class="input" style="padding-left:36px;width:260px" type="text" placeholder="Search projects...">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2)">🔍</span>
+          </div>
+          <select class="filter-select">
+            <option>Sort: Latest</option>
+            <option>Sort: Stipend</option>
+            <option>Sort: Deadline</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <div class="filter-chip active">All <span>1,247</span></div>
+        <div class="filter-chip" onclick="setFilter(this)">⚙️ Mechanical</div>
+        <div class="filter-chip" onclick="setFilter(this)">💻 Web Dev</div>
+        <div class="filter-chip" onclick="setFilter(this)">📊 Data</div>
+        <div class="filter-chip" onclick="setFilter(this)">🤖 AI/ML</div>
+        <div class="filter-chip" onclick="setFilter(this)">⚡ Electronics</div>
+        <div class="filter-chip" onclick="setFilter(this)">📱 App Dev</div>
+        <div class="filter-chip" onclick="setFilter(this)">🌿 Remote Only</div>
+      </div>
+
+      <div id="projectsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px">
+        <!-- Cards generated by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Project Detail Modal -->
+<div class="modal-overlay" id="projectModal" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ SKILLTRADE ════════════════════════════════ -->
+<div class="page" id="page-skilltrade">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item active" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="page-title">SkillTrade 🔄</div>
+            <div class="page-sub">Teach what you know. Learn what you need. Real peer-to-peer skill exchange.</div>
+          </div>
+          <button class="btn btn-sage" onclick="showToast('Trade request posted! Finding matches...','success')">+ Post a Trade</button>
+        </div>
+      </div>
+
+      <!-- My skills -->
+      <div class="card" style="margin-bottom:24px">
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px">My Trade Profile</div>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);margin-bottom:10px">I Can Teach</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="tag">React.js</span><span class="tag">Python</span><span class="tag">Data Analysis</span>
+              <button class="add-skill-btn" onclick="showToast('Skill added!','success')">+ Add Skill</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);margin-bottom:10px">I Want to Learn</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="tag" style="background:#fff7ed;color:#c05621;border-color:#fed7aa">SolidWorks</span>
+              <span class="tag" style="background:#fff7ed;color:#c05621;border-color:#fed7aa">PCB Design</span>
+              <button class="add-skill-btn" onclick="showToast('Learning goal added!','success')">+ Add Goal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:24px">
+        <div id="tradeTab1" class="subnav-item active" style="padding:12px 20px;font-size:14px;font-weight:600;cursor:pointer;border-bottom:2.5px solid var(--ink);color:var(--ink);margin-bottom:-2px" onclick="switchTradeTab('matches')">🎯 Matches (8)</div>
+        <div id="tradeTab2" class="subnav-item" style="padding:12px 20px;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted)" onclick="switchTradeTab('active')">🔄 Active Sessions (2)</div>
+        <div id="tradeTab3" class="subnav-item" style="padding:12px 20px;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted)" onclick="switchTradeTab('completed')">✅ Completed (6)</div>
+      </div>
+
+      <div id="tradeContent" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px">
+        <!-- generated by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PROFILE ══════════════════════════════════ -->
+<div class="page" id="page-profile">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item active" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+    </div>
+    <div class="main-content">
+      <!-- Profile Hero -->
+      <div class="profile-hero">
+        <div class="profile-hero-content">
+          <div class="profile-avatar-wrap">
+            <div class="avatar avatar-xl" style="background:linear-gradient(135deg,#1565c0,#42a5f5)">A</div>
+            <div class="profile-avatar-edit">✏️</div>
+          </div>
+          <div style="flex:1">
+            <div class="profile-name">Arjun Mehta</div>
+            <div class="profile-role">CSE Student · VIT Vellore, 3rd Year · Bengaluru</div>
+            <div class="profile-badges">
+              <span class="profile-badge">🏆 SkillScore 742</span>
+              <span class="profile-badge">✅ ID Verified</span>
+              <span class="profile-badge">🌟 Top Rated</span>
+              <span class="profile-badge">🔄 Active Trader</span>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="profile-stat"><div class="profile-stat-num">7</div><div class="profile-stat-label">Projects</div></div>
+            <div class="profile-stat"><div class="profile-stat-num">4</div><div class="profile-stat-label">Trades</div></div>
+            <div class="profile-stat"><div class="profile-stat-num">7</div><div class="profile-stat-label">Certs</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left: Edit Profile -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px">Personal Information</div>
+            <div class="input-group"><label class="input-label">Full Name</label><input class="input" value="Arjun Mehta"></div>
+            <div class="input-group"><label class="input-label">Email</label><input class="input" value="arjun.mehta@student.vit.ac.in" type="email"></div>
+            <div class="input-group"><label class="input-label">Phone</label><input class="input" value="+91 98765 43210" type="tel"></div>
+            <div class="input-group"><label class="input-label">City</label><input class="input" value="Bengaluru, Karnataka"></div>
+            <div class="input-group"><label class="input-label">Bio</label><textarea class="input" style="min-height:80px">Full-stack developer and data enthusiast. Love building real-world solutions using React, Python, and ML. Looking for challenging projects in fintech and manufacturing.</textarea></div>
+            <button class="btn btn-primary" onclick="showToast('Profile updated successfully!','success')">Save Changes</button>
+          </div>
+
+          <div class="card">
+            <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px">Academic Details</div>
+            <div class="input-group"><label class="input-label">College/University</label><input class="input" value="VIT University, Vellore"></div>
+            <div class="input-group"><label class="input-label">Degree</label><input class="input" value="B.Tech Computer Science & Engineering"></div>
+            <div class="grid-2" style="gap:10px;margin-bottom:0">
+              <div class="input-group"><label class="input-label">Year</label><select class="input"><option>1st Year</option><option>2nd Year</option><option selected>3rd Year</option><option>4th Year</option></select></div>
+              <div class="input-group"><label class="input-label">CGPA</label><input class="input" value="8.7" type="number" step="0.1"></div>
+            </div>
+            <button class="btn btn-outline" style="margin-top:4px" onclick="showToast('Academic info saved!','success')">Update</button>
+          </div>
+        </div>
+
+        <!-- Right: Skills & Portfolio -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px">Skills</div>
+            <div class="skill-tags-wrap" id="skillTagsWrap">
+              <span class="skill-tag-editable">React.js <button class="skill-tag-remove" onclick="removeSkill(this)">✕</button></span>
+              <span class="skill-tag-editable">Python <button class="skill-tag-remove" onclick="removeSkill(this)">✕</button></span>
+              <span class="skill-tag-editable">Data Analysis <button class="skill-tag-remove" onclick="removeSkill(this)">✕</button></span>
+              <span class="skill-tag-editable">SQL <button class="skill-tag-remove" onclick="removeSkill(this)">✕</button></span>
+              <span class="skill-tag-editable">Node.js <button class="skill-tag-remove" onclick="removeSkill(this)">✕</button></span>
+              <span class="skill-tag-editable">TensorFlow <button class="skill-tag-remove" onclick="removeSkill(this)">✕</button></span>
+              <button class="add-skill-btn" onclick="addSkill()">+ Add Skill</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px">Portfolio Links</div>
+            <div class="input-group"><label class="input-label">GitHub</label><input class="input" value="github.com/arjunmehta-dev" placeholder="github.com/username"></div>
+            <div class="input-group"><label class="input-label">LinkedIn</label><input class="input" value="linkedin.com/in/arjun-mehta" placeholder="linkedin.com/in/username"></div>
+            <div class="input-group"><label class="input-label">Portfolio Website</label><input class="input" value="arjunmehta.dev" placeholder="your-portfolio.com"></div>
+            <button class="btn btn-outline" onclick="showToast('Portfolio links updated!','success')">Save Links</button>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Verification</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1.5px solid var(--border);border-radius:8px">
+                <div style="display:flex;align-items:center;gap:10px"><span>📧</span><div><div style="font-size:13px;font-weight:600">Email</div><div style="font-size:12px;color:var(--muted2)">arjun.mehta@student.vit.ac.in</div></div></div>
+                <span class="badge badge-green">Verified</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1.5px solid var(--border);border-radius:8px">
+                <div style="display:flex;align-items:center;gap:10px"><span>📱</span><div><div style="font-size:13px;font-weight:600">Phone</div><div style="font-size:12px;color:var(--muted2)">+91 98765 43210</div></div></div>
+                <span class="badge badge-green">Verified</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:1.5px solid var(--border);border-radius:8px">
+                <div style="display:flex;align-items:center;gap:10px"><span>🎓</span><div><div style="font-size:13px;font-weight:600">Student ID</div><div style="font-size:12px;color:var(--muted2)">Upload college ID card</div></div></div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('Upload ID to verify','')">Upload</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CERTIFICATES ═════════════════════════════ -->
+<div class="page" id="page-certificates">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item active" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="page-title">My Certificates 🏆</div>
+            <div class="page-sub">7 verified certificates earned through SkillBridge projects</div>
+          </div>
+          <button class="btn btn-outline" onclick="showToast('Copying share link...','success')">🔗 Share Portfolio</button>
+        </div>
+      </div>
+
+      <!-- Verify Certificate -->
+      <div style="background:var(--sage-pale);border:1.5px solid var(--sage-light);border-radius:14px;padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <span style="font-size:24px">🔍</span>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700;color:var(--ink)">Verify a Certificate</div>
+          <div style="font-size:13px;color:var(--muted)">Enter a certificate ID to verify its authenticity</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input class="input" id="verifyInput" placeholder="SB-2026-XXXXXXXX" style="width:220px;padding:9px 14px">
+          <button class="btn btn-sage btn-sm" onclick="verifyCert()">Verify</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px">
+        <div class="cert-card">
+          <div class="cert-visual" style="background:linear-gradient(135deg,#1a472a,#52b788)">
+            <span style="font-size:48px;position:relative;z-index:1">⚙️</span>
+            <div class="cert-seal">🏅</div>
+          </div>
+          <div class="cert-body">
+            <span class="badge badge-green" style="margin-bottom:10px">✅ Verified</span>
+            <div class="cert-name">Production Data Digitization</div>
+            <div class="cert-project">Pune Auto Parts · Mechanical Engineering</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="tag" style="font-size:11px">Data Entry</span><span class="tag" style="font-size:11px">Excel</span></div>
+            <div class="cert-id">SB-2026-PA-00142</div>
+            <div class="cert-actions">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Downloading certificate...','success')">⬇ Download</button>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Link copied to clipboard!','success')">🔗 Share</button>
+            </div>
+          </div>
+        </div>
+        <div class="cert-card">
+          <div class="cert-visual" style="background:linear-gradient(135deg,#1565c0,#42a5f5)">
+            <span style="font-size:48px;position:relative;z-index:1">💻</span>
+            <div class="cert-seal">🏅</div>
+          </div>
+          <div class="cert-body">
+            <span class="badge badge-green" style="margin-bottom:10px">✅ Verified</span>
+            <div class="cert-name">React Dashboard Component</div>
+            <div class="cert-project">TechStart Bengaluru · Web Development</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="tag" style="font-size:11px">React.js</span><span class="tag" style="font-size:11px">UI/UX</span></div>
+            <div class="cert-id">SB-2026-TS-00098</div>
+            <div class="cert-actions">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Downloading certificate...','success')">⬇ Download</button>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Link copied to clipboard!','success')">🔗 Share</button>
+            </div>
+          </div>
+        </div>
+        <div class="cert-card">
+          <div class="cert-visual" style="background:linear-gradient(135deg,#e65100,#ff9800)">
+            <span style="font-size:48px;position:relative;z-index:1">📊</span>
+            <div class="cert-seal">🏅</div>
+          </div>
+          <div class="cert-body">
+            <span class="badge badge-green" style="margin-bottom:10px">✅ Verified</span>
+            <div class="cert-name">Sales Analytics Report</div>
+            <div class="cert-project">DataCo Mumbai · Data Science</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="tag" style="font-size:11px">Python</span><span class="tag" style="font-size:11px">Pandas</span><span class="tag" style="font-size:11px">Tableau</span></div>
+            <div class="cert-id">SB-2026-DC-00311</div>
+            <div class="cert-actions">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Downloading certificate...','success')">⬇ Download</button>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Link copied to clipboard!','success')">🔗 Share</button>
+            </div>
+          </div>
+        </div>
+        <div class="cert-card">
+          <div class="cert-visual" style="background:linear-gradient(135deg,#6a1b9a,#ab47bc)">
+            <span style="font-size:48px;position:relative;z-index:1">🤖</span>
+            <div class="cert-seal">🏅</div>
+          </div>
+          <div class="cert-body">
+            <span class="badge badge-green" style="margin-bottom:10px">✅ Verified</span>
+            <div class="cert-name">ML Model for Defect Detection</div>
+            <div class="cert-project">AutoVision AI · Artificial Intelligence</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="tag" style="font-size:11px">TensorFlow</span><span class="tag" style="font-size:11px">OpenCV</span></div>
+            <div class="cert-id">SB-2026-AV-00056</div>
+            <div class="cert-actions">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Downloading certificate...','success')">⬇ Download</button>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Link copied to clipboard!','success')">🔗 Share</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ NOTIFICATIONS ════════════════════════════ -->
+<div class="page" id="page-notifications">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item active" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="page-title">Notifications 🔔</div>
+            <div class="page-sub">3 unread notifications</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark all as read</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="notif-item unread" onclick="markRead(this)">
+          <div class="notif-icon" style="background:#d1fae5">🎯</div>
+          <div class="notif-content">
+            <div class="notif-title">You were selected for a project!</div>
+            <div class="notif-body">Mahindra Auto Parts has selected you for the "Inventory Management System" project. Starting date: Feb 20, 2026.</div>
+            <div class="notif-time">2 hours ago</div>
+          </div>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="notif-item unread" onclick="markRead(this)">
+          <div class="notif-icon" style="background:#fef3c7">🏆</div>
+          <div class="notif-content">
+            <div class="notif-title">New certificate issued</div>
+            <div class="notif-body">Your certificate for "React Dashboard Component" at TechStart is ready. Download and share it on LinkedIn!</div>
+            <div class="notif-time">5 hours ago</div>
+          </div>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="notif-item unread" onclick="markRead(this)">
+          <div class="notif-icon" style="background:#ede9fe">🔄</div>
+          <div class="notif-content">
+            <div class="notif-title">New SkillTrade match</div>
+            <div class="notif-body">Priya Sharma wants to trade SolidWorks for your React.js skills. 94% compatibility match!</div>
+            <div class="notif-time">Yesterday</div>
+          </div>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="notif-item" onclick="markRead(this)">
+          <div class="notif-icon" style="background:#f3f4f6">💰</div>
+          <div class="notif-content">
+            <div class="notif-title">Payment received — ₹3,500</div>
+            <div class="notif-body">Payment of ₹3,500 from DataCo Mumbai for "Sales Analytics Report" has been credited to your account.</div>
+            <div class="notif-time">2 days ago</div>
+          </div>
+        </div>
+        <div class="notif-item" onclick="markRead(this)">
+          <div class="notif-icon" style="background:#dbeafe">📧</div>
+          <div class="notif-content">
+            <div class="notif-title">Application update</div>
+            <div class="notif-body">Your application for "IoT Dashboard for Factory Monitoring" at SmartFactory is under review. Expected decision: 3 days.</div>
+            <div class="notif-time">3 days ago</div>
+          </div>
+        </div>
+        <div class="notif-item" onclick="markRead(this)">
+          <div class="notif-icon" style="background:#f0fdf4">⭐</div>
+          <div class="notif-content">
+            <div class="notif-title">Your SkillScore increased!</div>
+            <div class="notif-body">Great work! Your SkillScore went from 714 to 742 (+28 points). You're now in the top 15% nationally.</div>
+            <div class="notif-time">4 days ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAYMENTS ══════════════════════════════════ -->
+<div class="page" id="page-payments">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item active" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div class="page-title">Payments & Billing 💳</div>
+        <div class="page-sub">Manage your earnings, withdrawals, and subscription</div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:24px">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1a472a,#40916c);color:white;border:none">
+          <div style="font-size:22px;margin-bottom:8px">💰</div>
+          <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:white;line-height:1">₹8,400</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:4px">Total Earned</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px;margin-bottom:8px">⏳</div>
+          <div class="stat-card-num">₹3,500</div>
+          <div class="stat-card-label">Pending Payout</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:22px;margin-bottom:8px">✅</div>
+          <div class="stat-card-num">₹4,900</div>
+          <div class="stat-card-label">Withdrawn</div>
+        </div>
+      </div>
+
+      <!-- Plans -->
+      <div class="card" style="margin-bottom:24px">
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px">Upgrade Your Plan</div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:20px">You're currently on the Free plan. Upgrade to apply for more projects.</div>
+        <div class="grid-3" style="gap:14px">
+          <div class="plan-option selected">
+            <div class="plan-name">Free</div>
+            <div class="plan-price">₹0 <span>/ month</span></div>
+            <div class="plan-features">
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>3 project applications/month</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>Basic SkillScore</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>1 SkillTrade at a time</div>
+            </div>
+          </div>
+          <div class="plan-option popular">
+            <div class="plan-name">Pro</div>
+            <div class="plan-price">₹499 <span>/ month</span></div>
+            <div class="plan-features">
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>Unlimited applications</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>Priority matching</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>5 SkillTrades at a time</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>Certificate verification badge</div>
+            </div>
+            <button class="btn btn-sage" style="width:100%;justify-content:center;margin-top:14px" onclick="showToast('Redirecting to payment...','success')">Upgrade to Pro</button>
+          </div>
+          <div class="plan-option">
+            <div class="plan-name">Enterprise</div>
+            <div class="plan-price">₹1,499 <span>/ month</span></div>
+            <div class="plan-features">
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>Everything in Pro</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>Dedicated career coach</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>NAAC report generation</div>
+              <div class="plan-feature"><span class="plan-feature-icon">✅</span>University dashboard</div>
+            </div>
+            <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:14px" onclick="showToast('Contact sales for Enterprise','')">Contact Sales</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Transaction History</div>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Downloading statement...','success')">⬇ Download Statement</button>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0">
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Feb 15, 2026</td><td>Sales Analytics Report — DataCo Mumbai</td><td><span class="badge badge-green">Earning</span></td><td style="font-weight:700;color:var(--success)">+₹3,500</td><td><span class="badge badge-blue">Pending</span></td></tr>
+              <tr><td>Feb 10, 2026</td><td>Withdrawal to UPI (arjun@paytm)</td><td><span class="badge badge-gray">Withdrawal</span></td><td style="font-weight:700;color:var(--error)">-₹2,900</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td>Jan 28, 2026</td><td>React Dashboard Component — TechStart</td><td><span class="badge badge-green">Earning</span></td><td style="font-weight:700;color:var(--success)">+₹2,900</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td>Jan 15, 2026</td><td>Pro Plan — Monthly Subscription</td><td><span class="badge badge-purple">Subscription</span></td><td style="font-weight:700;color:var(--error)">-₹499</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td>Jan 5, 2026</td><td>Production Data Digitization — Pune Auto Parts</td><td><span class="badge badge-green">Earning</span></td><td style="font-weight:700;color:var(--success)">+₹2,000</td><td><span class="badge badge-green">Completed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ UNIVERSITY ════════════════════════════════ -->
+<div class="page" id="page-university">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">University Portal</div>
+      <div class="sidebar-item active" onclick="showPage('university')"><span class="sidebar-icon">🏛️</span>Overview</div>
+      <div class="sidebar-item" onclick="showToast('Opening student list...','')"><span class="sidebar-icon">👥</span>Student List</div>
+      <div class="sidebar-item" onclick="showToast('Generating NAAC report...','success')"><span class="sidebar-icon">📄</span>NAAC Reports</div>
+      <div class="sidebar-item" onclick="showToast('Opening skill analytics...','')"><span class="sidebar-icon">📊</span>Skill Analytics</div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="page-title">University Dashboard 🏛️</div>
+            <div class="page-sub">VIT University, Vellore · TPO Dashboard · Batch 2024–2025</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-outline btn-sm" onclick="showToast('Downloading NAAC report...','success')">📄 NAAC Report</button>
+            <button class="btn btn-sage btn-sm" onclick="showToast('Scheduling demo...','success')">Schedule Demo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card"><div style="font-size:22px;margin-bottom:8px">👥</div><div class="stat-card-num">2,847</div><div class="stat-card-label">Active Student Profiles</div><div class="stat-card-delta delta-up">+142 this month</div></div>
+        <div class="stat-card"><div style="font-size:22px;margin-bottom:8px">📋</div><div class="stat-card-num">1,204</div><div class="stat-card-label">Projects Completed</div><div class="stat-card-delta delta-up">+87 this month</div></div>
+        <div class="stat-card"><div style="font-size:22px;margin-bottom:8px">🏆</div><div class="stat-card-num">94%</div><div class="stat-card-label">Placement Rate</div><div class="stat-card-delta delta-up">↑ 12% vs last year</div></div>
+        <div class="stat-card"><div style="font-size:22px;margin-bottom:8px">⭐</div><div class="stat-card-num">768</div><div class="stat-card-label">Avg SkillScore</div><div class="stat-card-delta delta-up">+54 this semester</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <!-- Monthly Activity Chart -->
+        <div class="card">
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px">Monthly Project Activity</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Projects completed by students per month</div>
+          <div class="chart-bar-wrap" id="chartBars">
+            <!-- generated by JS -->
+          </div>
+        </div>
+        <!-- Top Skills -->
+        <div class="card">
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px">Top Skills in Demand</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Skills most requested by hiring companies</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-item"><span class="progress-name">React.js</span><div class="progress-track"><div class="progress-fill" style="width:88%"></div></div><span class="progress-pct">88%</span></div>
+            <div class="progress-item"><span class="progress-name">Python</span><div class="progress-track"><div class="progress-fill" style="width:82%"></div></div><span class="progress-pct">82%</span></div>
+            <div class="progress-item"><span class="progress-name">CAD/SolidWorks</span><div class="progress-track"><div class="progress-fill" style="width:74%"></div></div><span class="progress-pct">74%</span></div>
+            <div class="progress-item"><span class="progress-name">Data Analysis</span><div class="progress-track"><div class="progress-fill" style="width:68%"></div></div><span class="progress-pct">68%</span></div>
+            <div class="progress-item"><span class="progress-name">TensorFlow/ML</span><div class="progress-track"><div class="progress-fill" style="width:56%"></div></div><span class="progress-pct">56%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Table -->
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Top Students This Month</div>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Exporting student list...','success')">⬇ Export CSV</button>
+        </div>
+        <div class="table-wrap" style="border:none;border-radius:0">
+          <table>
+            <thead><tr><th>Student</th><th>Department</th><th>SkillScore</th><th>Projects</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#1565c0">R</div><div><div style="font-weight:600;font-size:13.5px">Riya Sharma</div><div style="font-size:12px;color:var(--muted2)">riya.s@vit.ac.in</div></div></div></td><td>Mech Engg</td><td><span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--sage3)">892</span></td><td>12</td><td><span class="badge badge-green">Placed</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Opening student profile...','')">View</button></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#1a472a">A</div><div><div style="font-weight:600;font-size:13.5px">Arjun Mehta</div><div style="font-size:12px;color:var(--muted2)">arjun.m@vit.ac.in</div></div></div></td><td>CSE</td><td><span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--sage3)">742</span></td><td>7</td><td><span class="badge badge-blue">Active</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Opening student profile...','')">View</button></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#e65100">K</div><div><div style="font-weight:600;font-size:13.5px">Kavitha Nair</div><div style="font-size:12px;color:var(--muted2)">kavitha.n@vit.ac.in</div></div></div></td><td>ECE</td><td><span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--sage3)">718</span></td><td>9</td><td><span class="badge badge-blue">Active</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Opening student profile...','')">View</button></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="background:#6a1b9a">S</div><div><div style="font-weight:600;font-size:13.5px">Suresh Iyer</div><div style="font-size:12px;color:var(--muted2)">suresh.i@vit.ac.in</div></div></div></td><td>EEE</td><td><span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--sage3)">685</span></td><td>5</td><td><span class="badge badge-yellow">Searching</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('Opening student profile...','')">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ UPLOADS ═══════════════════════════════════ -->
+<div class="page" id="page-uploads">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item active" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div class="page-title">File Uploads 📂</div>
+        <div class="page-sub">Manage your documents, project files, and deliverables</div>
+      </div>
+
+      <!-- Upload Zone -->
+      <div class="upload-zone" id="uploadZone" onclick="triggerUpload()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)">
+        <div class="upload-icon">☁️</div>
+        <div class="upload-title">Drop files here or click to upload</div>
+        <div class="upload-sub">PDF, DOC, XLS, PPT, ZIP, images up to 50MB</div>
+        <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="event.stopPropagation();triggerUpload()">Select Files</button>
+        <input type="file" id="fileInput" style="display:none" multiple onchange="handleFileSelect(this)">
+      </div>
+
+      <!-- Category Tabs -->
+      <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin:24px 0 20px">
+        <div style="padding:10px 18px;font-size:13.5px;font-weight:600;cursor:pointer;border-bottom:2.5px solid var(--ink);color:var(--ink);margin-bottom:-2px">All Files (8)</div>
+        <div style="padding:10px 18px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--muted)">Project Deliverables</div>
+        <div style="padding:10px 18px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--muted)">Identity Docs</div>
+        <div style="padding:10px 18px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--muted)">Certificates</div>
+      </div>
+
+      <div class="file-list" id="fileList">
+        <div class="file-item">
+          <div class="file-icon">📄</div>
+          <div style="flex:1"><div class="file-name">Production_Data_Report_v2.pdf</div><div class="file-size">2.3 MB · Uploaded Feb 14, 2026 · Project Deliverable</div></div>
+          <span class="badge badge-green">Approved</span>
+          <button class="file-remove" title="Delete">🗑</button>
+        </div>
+        <div class="file-item">
+          <div class="file-icon">📊</div>
+          <div style="flex:1"><div class="file-name">Sales_Analytics_Dashboard.xlsx</div><div class="file-size">847 KB · Uploaded Feb 10, 2026 · Project Deliverable</div></div>
+          <span class="badge badge-green">Approved</span>
+          <button class="file-remove" title="Delete">🗑</button>
+        </div>
+        <div class="file-item">
+          <div class="file-icon">🖼️</div>
+          <div style="flex:1"><div class="file-name">college_id_card.jpg</div><div class="file-size">342 KB · Uploaded Jan 20, 2026 · Identity Document</div></div>
+          <span class="badge badge-yellow">Under Review</span>
+          <button class="file-remove" title="Delete">🗑</button>
+        </div>
+        <div class="file-item">
+          <div class="file-icon">📦</div>
+          <div style="flex:1"><div class="file-name">react_dashboard_source.zip</div><div class="file-size">4.1 MB · Uploaded Jan 28, 2026 · Project Deliverable</div></div>
+          <span class="badge badge-green">Approved</span>
+          <button class="file-remove" title="Delete">🗑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MENTORS ═══════════════════════════════════ -->
+<div class="page" id="page-mentors">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-label">Navigation</div>
+      <div class="sidebar-item" onclick="showPage('dashboard')"><span class="sidebar-icon">🏠</span>Dashboard</div>
+      <div class="sidebar-item" onclick="showPage('browse')"><span class="sidebar-icon">📋</span>Browse Projects</div>
+      <div class="sidebar-item" onclick="showPage('skilltrade')"><span class="sidebar-icon">🔄</span>SkillTrade</div>
+      <div class="sidebar-item active" onclick="showPage('mentors')"><span class="sidebar-icon">👨‍🏫</span>Mentors</div>
+      <div class="sidebar-label" style="margin-top:8px">My Account</div>
+      <div class="sidebar-item" onclick="showPage('profile')"><span class="sidebar-icon">👤</span>My Profile</div>
+      <div class="sidebar-item" onclick="showPage('certificates')"><span class="sidebar-icon">🏆</span>Certificates</div>
+      <div class="sidebar-item" onclick="showPage('notifications')"><span class="sidebar-icon">🔔</span>Notifications<span class="sidebar-badge">3</span></div>
+      <div class="sidebar-item" onclick="showPage('uploads')"><span class="sidebar-icon">📂</span>File Uploads</div>
+      <div class="sidebar-item" onclick="showPage('payments')"><span class="sidebar-icon">💳</span>Payments</div>
+    </div>
+    <div class="main-content">
+      <div class="page-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="page-title">Mentor Directory 👨‍🏫</div>
+            <div class="page-sub">Connect with industry professionals for 1:1 guidance</div>
+          </div>
+          <div style="position:relative">
+            <input class="input" style="padding-left:36px;width:240px" type="text" placeholder="Search mentors...">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2)">🔍</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters-bar" style="margin-bottom:20px">
+        <div class="filter-chip active">All Mentors</div>
+        <div class="filter-chip" onclick="setFilter(this)">⚙️ Engineering</div>
+        <div class="filter-chip" onclick="setFilter(this)">💻 Tech</div>
+        <div class="filter-chip" onclick="setFilter(this)">📊 Data Science</div>
+        <div class="filter-chip" onclick="setFilter(this)">🏢 Management</div>
+        <div class="filter-chip" onclick="setFilter(this)">🌿 Startup</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px">
+        <div class="mentor-card">
+          <div class="mentor-header">
+            <div class="avatar avatar-lg" style="background:linear-gradient(135deg,#1565c0,#42a5f5)">S</div>
+            <div class="mentor-info">
+              <div class="mentor-name">Suresh Krishnan</div>
+              <div class="mentor-title">Senior SWE · 12 years exp.</div>
+              <div class="mentor-company">Google Bengaluru</div>
+            </div>
+            <div class="mentor-rating"><span class="mentor-star">⭐</span><span class="mentor-rating-num">4.9</span></div>
+          </div>
+          <div class="mentor-tags"><span class="tag">Full-Stack</span><span class="tag">System Design</span><span class="tag">React</span></div>
+          <div class="mentor-meta">
+            <div class="mentor-meta-item">📅 30 sessions/mo</div>
+            <div class="mentor-meta-item">⏱ 45 min sessions</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><div class="mentor-price">₹1,500 <span>/ session</span></div></div>
+            <span class="badge badge-green">Available Now</span>
+          </div>
+          <div class="mentor-actions">
+            <button class="btn btn-sage" style="flex:1;justify-content:center" onclick="showToast('Booking session with Suresh...','success')">Book Session</button>
+            <button class="btn btn-outline" onclick="showToast('Message sent!','success')">💬</button>
+          </div>
+        </div>
+
+        <div class="mentor-card">
+          <div class="mentor-header">
+            <div class="avatar avatar-lg" style="background:linear-gradient(135deg,#e65100,#ff9800)">P</div>
+            <div class="mentor-info">
+              <div class="mentor-name">Priya Raghunathan</div>
+              <div class="mentor-title">Data Science Lead · 8 years exp.</div>
+              <div class="mentor-company">Flipkart, Bengaluru</div>
+            </div>
+            <div class="mentor-rating"><span class="mentor-star">⭐</span><span class="mentor-rating-num">4.8</span></div>
+          </div>
+          <div class="mentor-tags"><span class="tag">ML/AI</span><span class="tag">Python</span><span class="tag">Analytics</span></div>
+          <div class="mentor-meta">
+            <div class="mentor-meta-item">📅 20 sessions/mo</div>
+            <div class="mentor-meta-item">⏱ 60 min sessions</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><div class="mentor-price">₹1,200 <span>/ session</span></div></div>
+            <span class="badge badge-green">Available Now</span>
+          </div>
+          <div class="mentor-actions">
+            <button class="btn btn-sage" style="flex:1;justify-content:center" onclick="showToast('Booking session with Priya...','success')">Book Session</button>
+            <button class="btn btn-outline" onclick="showToast('Message sent!','success')">💬</button>
+          </div>
+        </div>
+
+        <div class="mentor-card">
+          <div class="mentor-header">
+            <div class="avatar avatar-lg" style="background:linear-gradient(135deg,#1a472a,#52b788)">R</div>
+            <div class="mentor-info">
+              <div class="mentor-name">Rahul Verma</div>
+              <div class="mentor-title">Mechanical Design Engr. · 15 years exp.</div>
+              <div class="mentor-company">Mahindra & Mahindra</div>
+            </div>
+            <div class="mentor-rating"><span class="mentor-star">⭐</span><span class="mentor-rating-num">4.95</span></div>
+          </div>
+          <div class="mentor-tags"><span class="tag">CAD</span><span class="tag">SolidWorks</span><span class="tag">Manufacturing</span></div>
+          <div class="mentor-meta">
+            <div class="mentor-meta-item">📅 15 sessions/mo</div>
+            <div class="mentor-meta-item">⏱ 60 min sessions</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><div class="mentor-price">₹2,000 <span>/ session</span></div></div>
+            <span class="badge badge-yellow">Waitlist</span>
+          </div>
+          <div class="mentor-actions">
+            <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="showToast('Added to Rahul\'s waitlist!','success')">Join Waitlist</button>
+            <button class="btn btn-outline" onclick="showToast('Message sent!','success')">💬</button>
+          </div>
+        </div>
+
+        <div class="mentor-card">
+          <div class="mentor-header">
+            <div class="avatar avatar-lg" style="background:linear-gradient(135deg,#6a1b9a,#ab47bc)">A</div>
+            <div class="mentor-info">
+              <div class="mentor-name">Aisha Khan</div>
+              <div class="mentor-title">Startup Founder & PM · 10 years exp.</div>
+              <div class="mentor-company">ex-Zomato, Founder @ BuildEasy</div>
+            </div>
+            <div class="mentor-rating"><span class="mentor-star">⭐</span><span class="mentor-rating-num">4.7</span></div>
+          </div>
+          <div class="mentor-tags"><span class="tag">Product Mgmt</span><span class="tag">Startups</span><span class="tag">UX</span></div>
+          <div class="mentor-meta">
+            <div class="mentor-meta-item">📅 25 sessions/mo</div>
+            <div class="mentor-meta-item">⏱ 45 min sessions</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><div class="mentor-price">₹1,800 <span>/ session</span></div></div>
+            <span class="badge badge-green">Available Now</span>
+          </div>
+          <div class="mentor-actions">
+            <button class="btn btn-sage" style="flex:1;justify-content:center" onclick="showToast('Booking session with Aisha...','success')">Book Session</button>
+            <button class="btn btn-outline" onclick="showToast('Message sent!','success')">💬</button>
+          </div>
+        </div>
+
+        <div class="mentor-card">
+          <div class="mentor-header">
+            <div class="avatar avatar-lg" style="background:linear-gradient(135deg,#0d47a1,#1976d2)">V</div>
+            <div class="mentor-info">
+              <div class="mentor-name">Vikram Shetty</div>
+              <div class="mentor-title">IoT & Embedded Engineer · 9 years exp.</div>
+              <div class="mentor-company">Bosch India, Bengaluru</div>
+            </div>
+            <div class="mentor-rating"><span class="mentor-star">⭐</span><span class="mentor-rating-num">4.85</span></div>
+          </div>
+          <div class="mentor-tags"><span class="tag">IoT</span><span class="tag">Embedded C</span><span class="tag">PCB</span></div>
+          <div class="mentor-meta">
+            <div class="mentor-meta-item">📅 18 sessions/mo</div>
+            <div class="mentor-meta-item">⏱ 60 min sessions</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><div class="mentor-price">₹1,400 <span>/ session</span></div></div>
+            <span class="badge badge-green">Available Now</span>
+          </div>
+          <div class="mentor-actions">
+            <button class="btn btn-sage" style="flex:1;justify-content:center" onclick="showToast('Booking session with Vikram...','success')">Book Session</button>
+            <button class="btn btn-outline" onclick="showToast('Message sent!','success')">💬</button>
+          </div>
+        </div>
+
+        <div class="mentor-card">
+          <div class="mentor-header">
+            <div class="avatar avatar-lg" style="background:linear-gradient(135deg,#b71c1c,#ef5350)">N</div>
+            <div class="mentor-info">
+              <div class="mentor-name">Neha Agarwal</div>
+              <div class="mentor-title">Finance & Career Coach · 7 years exp.</div>
+              <div class="mentor-company">Ex-KPMG, Career Coach</div>
+            </div>
+            <div class="mentor-rating"><span class="mentor-star">⭐</span><span class="mentor-rating-num">4.9</span></div>
+          </div>
+          <div class="mentor-tags"><span class="tag">Career</span><span class="tag">Finance</span><span class="tag">Interviews</span></div>
+          <div class="mentor-meta">
+            <div class="mentor-meta-item">📅 40 sessions/mo</div>
+            <div class="mentor-meta-item">⏱ 30 min sessions</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><div class="mentor-price">₹800 <span>/ session</span></div></div>
+            <span class="badge badge-green">Available Now</span>
+          </div>
+          <div class="mentor-actions">
+            <button class="btn btn-sage" style="flex:1;justify-content:center" onclick="showToast('Booking session with Neha...','success')">Book Session</button>
+            <button class="btn btn-outline" onclick="showToast('Message sent!','success')">💬</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ─── STATE ──────────────────────────────────────────────────
+let isLoggedIn = false;
+let currentPage = 'landing';
+
+// ─── PAGE ROUTER ─────────────────────────────────────────────
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (!page) return;
+  page.classList.add('active');
+  currentPage = pageId;
+  window.scrollTo(0, 0);
+
+  // Update nav
+  const navSearch = document.getElementById('navSearchWrap');
+  const navLinks = document.getElementById('navLinks');
+  const navLinksAuth = document.getElementById('navLinksAuth');
+  const appPages = ['dashboard','browse','skilltrade','profile','certificates','notifications','payments','university','uploads','mentors'];
+  
+  if (appPages.includes(pageId)) {
+    navSearch.style.display = 'flex';
+    navLinks.style.display = 'none';
+    navLinksAuth.style.display = 'flex';
+    if (!isLoggedIn) isLoggedIn = true;
+  } else if (pageId === 'login' || pageId === 'signup') {
+    navSearch.style.display = 'none';
+    navLinks.style.display = 'none';
+    navLinksAuth.style.display = 'none';
+  } else {
+    navSearch.style.display = 'none';
+    navLinks.style.display = isLoggedIn ? 'none' : 'flex';
+    navLinksAuth.style.display = isLoggedIn ? 'flex' : 'none';
+  }
+
+  // Initialize page content
+  if (pageId === 'browse') initProjects();
+  if (pageId === 'skilltrade') initTradeMatches();
+  if (pageId === 'university') initChart();
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────
+function loginUser() {
+  showToast('Welcome back, Arjun! 👋', 'success');
+  setTimeout(() => showPage('dashboard'), 600);
+}
+function signupUser() {
+  showToast('Account created! Welcome to SkillBridge 🎉', 'success');
+  setTimeout(() => showPage('dashboard'), 600);
+}
+function logoutUser() {
+  isLoggedIn = false;
+  showToast('Logged out. See you soon!', '');
+  setTimeout(() => showPage('landing'), 600);
+}
+function selectRole(el, role) {
+  document.querySelectorAll('.role-option').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ─── TOAST ───────────────────────────────────────────────────
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show ' + (type || '');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ─── PROJECTS ─────────────────────────────────────────────────
+const projectsData = [
+  { emoji:'🏭', company:'Pune Auto Parts', title:'Production Data Digitization & Reporting', desc:'Digitize paper-based production records into Excel dashboards. Includes daily output, quality checks, and machine logs.', tags:['Excel','Data Entry','Manufacturing'], duration:'3 weeks', type:'Remote', stipend:'₹2,000', deadline:'Mar 5', spots:2, color:'#e65100' },
+  { emoji:'💻', company:'TechStart Bengaluru', title:'React.js Dashboard Component Library', desc:'Build reusable React components for an internal analytics dashboard. Must include charts, tables, and form elements.', tags:['React.js','TypeScript','CSS'], duration:'4 weeks', type:'Remote', stipend:'₹3,500', deadline:'Mar 10', spots:1, color:'#1565c0' },
+  { emoji:'📊', company:'DataCo Mumbai', title:'Sales Analytics Report with Python', desc:'Analyze 12 months of sales data using Python and Pandas. Deliver a Tableau dashboard and executive summary.', tags:['Python','Pandas','Tableau'], duration:'2 weeks', type:'Remote', stipend:'₹3,000', deadline:'Feb 28', spots:3, color:'#1a472a' },
+  { emoji:'🤖', company:'AutoVision AI', title:'ML Model for Defect Detection in Castings', desc:'Train a CNN model on casting images to detect surface defects. Deploy as REST API for factory floor use.', tags:['TensorFlow','OpenCV','Python'], duration:'6 weeks', type:'Hybrid · Pune', stipend:'₹5,000', deadline:'Mar 20', spots:1, color:'#6a1b9a' },
+  { emoji:'⚡', company:'SmartFactory IoT', title:'IoT Sensor Dashboard for Factory Monitoring', desc:'Build real-time dashboard showing temperature, humidity, vibration from factory IoT sensors. React + Node.js.', tags:['IoT','React','Node.js','MQTT'], duration:'5 weeks', type:'Remote', stipend:'₹4,200', deadline:'Mar 15', spots:2, color:'#0d47a1' },
+  { emoji:'⚙️', company:'Mahindra R&D', title:'SolidWorks CAD Model for New Bracket Design', desc:'Create 3D CAD model of a new mounting bracket as per engineering drawings. Stress analysis required.', tags:['SolidWorks','FEA','CAD'], duration:'2 weeks', type:'Pune Office', stipend:'₹1,500', deadline:'Mar 1', spots:4, color:'#bf360c' },
+  { emoji:'📱', company:'AppWorks Chennai', title:'Flutter Mobile App for Inventory Management', desc:'Build Flutter app connecting to existing REST API. Features: login, product list, QR scanning, basic CRUD.', tags:['Flutter','Dart','REST API'], duration:'5 weeks', type:'Remote', stipend:'₹4,000', deadline:'Mar 25', spots:2, color:'#00796b' },
+  { emoji:'📝', company:'LegalDocs India', title:'Technical Documentation & API Guide Writing', desc:'Write comprehensive docs for a fintech API. Includes endpoint descriptions, code samples, error guides.', tags:['Technical Writing','Markdown','API'], duration:'2 weeks', type:'Remote', stipend:'₹1,800', deadline:'Feb 26', spots:5, color:'#4a148c' },
+  { emoji:'🔬', company:'PharmaLab Hyderabad', title:'Quality Control Data Analysis & SOP Writing', desc:'Analyze QC data from lab runs and write Standard Operating Procedures. Knowledge of GMP required.', tags:['Excel','Data Analysis','Pharma'], duration:'3 weeks', type:'Hyderabad Office', stipend:'₹2,500', deadline:'Mar 8', spots:2, color:'#1b5e20' },
+];
+
+function initProjects() {
+  const grid = document.getElementById('projectsGrid');
+  if (grid.children.length > 0) return;
+  grid.innerHTML = projectsData.map((p, i) => `
+    <div class="project-card" onclick="openProject(${i})">
+      <button class="saved-btn" onclick="toggleSave(event, this)">🤍</button>
+      <div class="project-card-header">
+        <div class="project-company-logo" style="background:${p.color}22;font-size:22px">${p.emoji}</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+            ${i < 3 ? '<span class="badge badge-green" style="font-size:10px">🔥 Hot</span>' : ''}
+            ${p.type.includes('Remote') ? '<span class="badge badge-blue" style="font-size:10px">Remote</span>' : '<span class="badge badge-yellow" style="font-size:10px">Onsite</span>'}
+          </div>
+          <div class="project-title">${p.title}</div>
+          <div class="project-company">${p.company}</div>
+        </div>
+      </div>
+      <p class="project-desc">${p.desc}</p>
+      <div class="project-tags">${p.tags.map(t => `<span class="tag" style="font-size:11px">${t}</span>`).join('')}</div>
+      <div class="project-meta">
+        <div style="display:flex;gap:12px">
+          <div class="project-meta-item"><span class="project-meta-icon">⏱</span>${p.duration}</div>
+          <div class="project-meta-item"><span class="project-meta-icon">👥</span>${p.spots} spots left</div>
+          <div class="project-meta-item"><span class="project-meta-icon">📅</span>${p.deadline}</div>
+        </div>
+        <div class="project-stipend">${p.stipend}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openProject(idx) {
+  const p = projectsData[idx];
+  document.getElementById('modalContent').innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:20px">
+      <div style="width:56px;height:56px;background:${p.color}22;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;border:1px solid var(--border)">${p.emoji}</div>
+      <div>
+        <h2 style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px">${p.title}</h2>
+        <div style="font-size:14px;color:var(--muted2)">${p.company}</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <span class="badge badge-blue">${p.type}</span>
+          <span class="badge badge-gray">⏱ ${p.duration}</span>
+          <span class="badge badge-gray">📅 Deadline: ${p.deadline}</span>
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <h4 style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--muted2)">ABOUT THIS PROJECT</h4>
+    <p style="font-size:14px;line-height:1.7;color:var(--ink3);margin-bottom:18px">${p.desc} Lorem ipsum dolor sit amet, consectetur adipiscing elit. This is a real-world opportunity to build your portfolio and earn a verified SkillBridge certificate upon completion.</p>
+    <h4 style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--muted2)">SKILLS REQUIRED</h4>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    <h4 style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--muted2)">COMPENSATION & DETAILS</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
+      <div style="padding:14px;background:var(--sage-pale);border-radius:10px"><div style="font-size:11px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Stipend</div><div style="font-size:20px;font-weight:800;font-family:'Syne',sans-serif">${p.stipend}</div></div>
+      <div style="padding:14px;background:var(--cream);border-radius:10px"><div style="font-size:11px;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Spots Left</div><div style="font-size:20px;font-weight:800;font-family:'Syne',sans-serif">${p.spots}</div></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-sage" style="flex:1;justify-content:center" onclick="applyProject('${p.title}')">Apply Now →</button>
+      <button class="btn btn-outline" onclick="showToast('Project saved!','success')">🤍 Save</button>
+    </div>
+  `;
+  document.getElementById('projectModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('projectModal').classList.remove('open');
+}
+
+function applyProject(title) {
+  closeModal();
+  showToast(`Application submitted for "${title.substring(0,30)}..."! 🎯`, 'success');
+}
+
+function toggleSave(event, btn) {
+  event.stopPropagation();
+  btn.classList.toggle('saved');
+  btn.textContent = btn.classList.contains('saved') ? '❤️' : '🤍';
+  showToast(btn.classList.contains('saved') ? 'Project saved!' : 'Removed from saved', 'success');
+}
+
+function setFilter(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── SKILLTRADE ───────────────────────────────────────────────
+const tradeMatches = [
+  { name:'Priya Sharma', college:'BITS Pilani', avatar:'P', color:'#e65100', teach:'SolidWorks', learn:'React.js', match:94, schedule:['Mon 6PM','Wed 7PM','Sat 10AM'] },
+  { name:'Karthik Raj', college:'IIT Madras', avatar:'K', color:'#1565c0', teach:'PCB Design', learn:'Python', match:87, schedule:['Tue 8PM','Thu 7PM','Sun 11AM'] },
+  { name:'Meera Pillai', college:'NIT Trichy', avatar:'M', color:'#6a1b9a', teach:'MATLAB', learn:'Data Analysis', match:91, schedule:['Mon 7PM','Fri 6PM'] },
+  { name:'Deepak Kumar', college:'VTU Bengaluru', avatar:'D', color:'#1a472a', teach:'AutoCAD', learn:'Node.js', match:79, schedule:['Wed 6PM','Sat 4PM'] },
+  { name:'Anika Verma', college:'Delhi College of Engg', avatar:'A', color:'#00796b', teach:'R Programming', learn:'TensorFlow', match:83, schedule:['Thu 8PM','Sun 10AM'] },
+  { name:'Rahul Nair', college:'COEP Pune', avatar:'R', color:'#0d47a1', teach:'ANSYS FEA', learn:'React Native', match:76, schedule:['Mon 8PM','Sat 2PM'] },
+];
+
+function initTradeMatches() {
+  renderTradeContent('matches');
+}
+
+function switchTradeTab(type) {
+  renderTradeContent(type);
+  const tabs = ['tradeTab1','tradeTab2','tradeTab3'];
+  const types = ['matches','active','completed'];
+  tabs.forEach((t,i) => {
+    const el = document.getElementById(t);
+    if(types[i] === type) { el.style.borderBottom = '2.5px solid var(--ink)'; el.style.color = 'var(--ink)'; el.style.fontWeight = '600'; }
+    else { el.style.borderBottom = '2.5px solid transparent'; el.style.color = 'var(--muted)'; el.style.fontWeight = '500'; }
+  });
+}
+
+function renderTradeContent(type) {
+  const container = document.getElementById('tradeContent');
+  if (type === 'matches') {
+    container.innerHTML = tradeMatches.map((m,i) => `
+      <div class="trade-match-card">
+        <div class="trade-match-header">
+          <div class="avatar" style="background:${m.color}">${m.avatar}</div>
+          <div>
+            <div style="font-size:14px;font-weight:700">${m.name}</div>
+            <div style="font-size:12px;color:var(--muted2)">${m.college}</div>
+          </div>
+          <div class="trade-compatibility">
+            <div class="compatibility-pct">${m.match}%</div>
+            <div class="compatibility-label">Match</div>
+          </div>
+        </div>
+        <div class="trade-skills-row">
+          <div class="trade-skill-block">
+            <div class="trade-skill-dir">They Teach</div>
+            <div class="trade-skill-name">${m.teach}</div>
+          </div>
+          <div class="trade-arrow-icon">⇄</div>
+          <div class="trade-skill-block receive">
+            <div class="trade-skill-dir">You Teach</div>
+            <div class="trade-skill-name">React.js</div>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:var(--muted2);margin-bottom:6px">AVAILABLE SLOTS</div>
+        <div class="schedule-row">${m.schedule.map(s => `<div class="schedule-chip" onclick="this.classList.toggle('selected')">${s}</div>`).join('')}</div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-sage btn-sm" style="flex:1;justify-content:center" onclick="showToast('Trade request sent to ${m.name}! 🔄','success')">Send Trade Request</button>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Message sent!','success')">💬</button>
+        </div>
+      </div>
+    `).join('');
+  } else if (type === 'active') {
+    container.innerHTML = `
+      <div class="trade-match-card" style="grid-column:1/-1;max-width:480px">
+        <div class="trade-match-header">
+          <div class="avatar" style="background:#e65100">P</div>
+          <div><div style="font-size:14px;font-weight:700">Priya Sharma</div><div style="font-size:12px;color:var(--muted2)">Session 2 of 4 · SolidWorks ↔ React.js</div></div>
+          <span class="badge badge-green" style="margin-left:auto">Active</span>
+        </div>
+        <div style="background:var(--sage-pale);border-radius:10px;padding:14px;margin-bottom:14px">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px">Next Session</div>
+          <div style="font-size:14px;font-weight:800;color:var(--ink)">Wednesday, Feb 20 · 7:00 PM IST</div>
+          <div style="font-size:12px;color:var(--muted2);margin-top:2px">Google Meet · 45 minutes</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sage btn-sm" style="flex:1;justify-content:center" onclick="showToast('Opening Google Meet...','success')">Join Session</button>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Rescheduled!','success')">Reschedule</button>
+        </div>
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--muted)">
+        <div style="font-size:40px;margin-bottom:12px">✅</div>
+        <div style="font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px">6 Completed SkillTrades</div>
+        <div style="font-size:13px">You've taught React to 4 students and learned SolidWorks basics & PCB design. Keep trading!</div>
+      </div>
+    `;
+  }
+}
+
+// ─── CERTIFICATES ─────────────────────────────────────────────
+function verifyCert() {
+  const val = document.getElementById('verifyInput').value.trim();
+  if (!val) { showToast('Enter a certificate ID',''); return; }
+  showToast(`Certificate ${val} is valid ✅ — Issued to Arjun Mehta, Feb 2026`, 'success');
+}
+
+// ─── PROFILE ──────────────────────────────────────────────────
+function removeSkill(btn) {
+  btn.closest('.skill-tag-editable').remove();
+  showToast('Skill removed','');
+}
+function addSkill() {
+  const skill = prompt('Enter a skill name:');
+  if (!skill) return;
+  const wrap = document.getElementById('skillTagsWrap');
+  const el = document.createElement('span');
+  el.className = 'skill-tag-editable';
+  el.innerHTML = `${skill} <button class="skill-tag-remove" onclick="removeSkill(this)">✕</button>`;
+  wrap.insertBefore(el, wrap.lastElementChild);
+  showToast(`"${skill}" added to your skills!`, 'success');
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────
+function markRead(item) {
+  item.classList.remove('unread');
+  const dot = item.querySelector('.notif-dot');
+  if (dot) dot.remove();
+}
+function markAllRead() {
+  document.querySelectorAll('.notif-item.unread').forEach(markRead);
+  showToast('All notifications marked as read','success');
+}
+
+// ─── UNIVERSITY CHART ─────────────────────────────────────────
+const chartData = [
+  {label:'Sep', h:60}, {label:'Oct', h:75}, {label:'Nov', h:65}, {label:'Dec', h:40},
+  {label:'Jan', h:95}, {label:'Feb', h:85}
+];
+function initChart() {
+  const el = document.getElementById('chartBars');
+  if (!el || el.children.length > 0) return;
+  el.innerHTML = chartData.map(d => `
+    <div class="chart-bar-col">
+      <div class="chart-bar" style="height:${d.h}%;"></div>
+      <div class="chart-label">${d.label}</div>
+    </div>
+  `).join('');
+}
+
+// ─── FILE UPLOAD ──────────────────────────────────────────────
+function triggerUpload() {
+  document.getElementById('fileInput').click();
+}
+function handleFileSelect(input) {
+  const files = Array.from(input.files);
+  files.forEach(f => addFileToList(f.name, formatBytes(f.size)));
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dragover');
+  Array.from(e.dataTransfer.files).forEach(f => addFileToList(f.name, formatBytes(f.size)));
+}
+function addFileToList(name, size) {
+  const ext = name.split('.').pop().toLowerCase();
+  const icons = {pdf:'📄',xlsx:'📊',xls:'📊',doc:'📝',docx:'📝',jpg:'🖼️',png:'🖼️',zip:'📦',mp4:'🎬'};
+  const icon = icons[ext] || '📁';
+  const list = document.getElementById('fileList');
+  const div = document.createElement('div');
+  div.className = 'file-item anim-in';
+  div.innerHTML = `
+    <div class="file-icon">${icon}</div>
+    <div style="flex:1"><div class="file-name">${name}</div><div class="file-size">${size} · Just uploaded · Uploading...</div></div>
+    <span class="badge badge-blue">Uploading</span>
+    <button class="file-remove" onclick="this.parentElement.remove()" title="Remove">🗑</button>
+  `;
+  list.prepend(div);
+  setTimeout(() => {
+    div.querySelector('.badge').className = 'badge badge-green';
+    div.querySelector('.badge').textContent = 'Uploaded';
+    div.querySelector('.file-size').textContent = size + ' · Just now';
+    showToast(`${name} uploaded successfully!`, 'success');
+  }, 1500);
+}
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(0) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+// ─── NAV SCROLL ───────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// Init
+initProjects();
+</script>
+</body>
+</html>
